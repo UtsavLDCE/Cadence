@@ -310,6 +310,8 @@ function HistoryTimeline({ days, error, selectedDate }: { days: HistoryDay[] | n
             const label = dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
             const plannedTasks = d.tasks.filter((t) => !t.unplanned && !t.deferredToDate);
             const doneCount = d.tasks.filter((t) => t.status === "DONE").length;
+            const plannedHours = d.tasks.reduce((s, t) => s + (t.estimatedHours ?? 0), 0);
+            const actualHours = d.tasks.reduce((s, t) => s + (t.actualHours ?? 0), 0);
             return (
               <div key={d.date} className={d.date === selectedDate ? "rounded-lg bg-[#f4efe8] -mx-2 px-2 py-1.5" : ""}>
                 <div className="flex items-center gap-2">
@@ -326,6 +328,11 @@ function HistoryTimeline({ days, error, selectedDate }: { days: HistoryDay[] | n
                     <span className="mono text-[10px] text-[#9c968d] ml-auto">{doneCount}/{plannedTasks.length} done</span>
                   )}
                 </div>
+                {d.tasks.length > 0 && (plannedHours > 0 || actualHours > 0) && (
+                  <p className="mono text-[10px] text-[#9c968d] mt-0.5">
+                    planned {fmtHours(plannedHours)} · actual {fmtHours(actualHours)}
+                  </p>
+                )}
                 {d.goal && <p className="text-[11px] text-[#6b665f] italic mt-0.5 line-clamp-1" title={d.goal}>{d.goal}</p>}
                 {d.tasks.length > 0 && (
                   <ul className="mt-1 space-y-0.5">
